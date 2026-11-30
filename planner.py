@@ -1,8 +1,13 @@
-startime=input("Enter start-time:")
-numTasks=input("Enter the number of tasks:")
-task,duration=input("Name:"),input(Duration)
-tasks={}
-tasks[name]=task
-tasks[time]=duration
-print(tasks)
-  
+start_time = input("Enter start-time: ")
+    try:
+        count = int(input("Enter the number of tasks: "))
+        tasks = {}
+        for _ in range(count):
+            name = input("Name: ")
+            duration = int(input("Duration: "))
+            if duration < 0:
+                raise ValueError("Invalid duration")
+            tasks[name] = duration
+        print(tasks)
+    except ValueError:
+        print("invalid input")
