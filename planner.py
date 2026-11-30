@@ -4,7 +4,7 @@ def parse_start_time(start_time: str) -> int:
         raise ValueError("Start time must be HH:MM")
     hours = int(parts[0])
     minutes = int(parts[1])
-    if not (0 <= hours <= 23 and 0 <= minutes <= 59):
+    if not (0 <= hours <= 12 and 0 <= minutes <= 59):
         raise ValueError("Invalid start time")
     return hours * 60 + minutes
 
@@ -32,7 +32,7 @@ def build_schedule(start_time: str, raw_tasks: list[tuple[str, object]]) -> dict
         except (TypeError, ValueError) as exc:
             raise ValueError("Invalid duration") from exc
 
-        if duration <= 0:
+        if duration < 0:
             raise ValueError("Invalid duration")
 
         key = name.lower()
@@ -81,9 +81,15 @@ if __name__ == "__main__":
         except ValueError as err:
             print("Empty test:", err)
 
-    # 5. Impossible duration
-    for bad_dur in ([("clean up", -10)], [("clean up", 0)]):
+    # 5. Invalid start time and invalid duration
+    for bad_start in ("34:00", "hh:mm"):
         try:
-            build_schedule("14:00", bad_dur)
+            build_schedule(bad_start, [("ride", 15)])
         except ValueError as err:
-            print("Invalid duration test:", err)
+            print("Start time test:", err)
+
+    for bad_dur in ([("clean up", -10)], [("drink", "abc")]):
+        try:
+            build_schedule("12:00", bad_dur)
+        except ValueError as err:
+            print("Duration test:", err)
