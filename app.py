@@ -66,7 +66,9 @@ if st.button("Build Schedule", type="primary"):
             )
         st.success(
             f"Total time: {result['total_minutes']} min | Finishes at {result['end_time']}"
-            schedule_lines = [
+        )
+
+        schedule_lines = [
             f"{block['start']} - {block['end']} | {block['task']} ({block['minutes']} min)"
             for block in result["blocks"]
         ]
@@ -75,6 +77,5 @@ if st.button("Build Schedule", type="primary"):
         )
         st.caption("Copy your schedule:")
         st.code("\n".join(schedule_lines), language=None)
-        )
     except ValueError as err:
         st.error(str(err))
