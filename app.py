@@ -1,5 +1,5 @@
 import streamlit as st
-from planner import build_schedule
+from planner import build_schedule, parse_start_time
 
 st.set_page_config(page_title="Timeline Daily Planner", layout="centered")
 st.title("Timeline Daily Planner")
@@ -7,7 +7,13 @@ st.title("Timeline Daily Planner")
 if "tasks" not in st.session_state:
     st.session_state.tasks = []
 
-start_time = st.text_input("Start time (HH:MM)", value="12:00")
+start_time = st.text_input("Start time (HH:MM, 0-12:0-59)", value="12:00")
+
+# Validate start_time right away so the user sees an error immediately
+try:
+    parse_start_time(start_time)
+except ValueError as err:
+    st.error(str(err))
 
 col1, col2, col3 = st.columns([3, 2, 1])
 with col1:
@@ -20,13 +26,31 @@ with col3:
     add_clicked = st.button("Add task")
 
 if add_clicked:
-    st.session_state.tasks.append((task_name, task_minutes))
+    clean_name = task_name.strip()
+    if not clean_name:
+        st.error("Enter a task name before adding.")
+    else:
+        try:
+            mins = int(task_minutes)
+            if mins <= 0:
+                st.error("Invalid duration: minutes must be greater than 0.")
+            elif any(existing_name.lower() == clean_name.lower() for existing_name, _ in st.session_state.tasks):
+                st.warning(f"'{clean_name}' is already in the list.")
+            else:
+                st.session_state.tasks.append((clean_name, mins))
+        except ValueError:
+            st.error("Invalid duration: enter a whole number.")
 
 if st.session_state.tasks:
     st.subheader("Tasks in list")
-    for idx, (name, mins) in enumerate(st.session_state.tasks, start=1):
-        label_name = name.strip() if str(name).strip() else "(blank)"
-        st.write(f"{idx}. {label_name} — {mins} min")
+    for idx, (name, mins) in enumerate(st.session_state.tasks):
+        row_col1, row_col2 = st.columns([5, 1])
+        with row_col1:
+            st.write(f"{idx + 1}. {name} — {mins} min")
+        with row_col2:
+            if st.button("Remove", key=f"remove_{idx}"):
+                st.session_state.tasks.pop(idx)
+                st.rerun()
 
     if st.button("Clear list"):
         st.session_state.tasks = []
