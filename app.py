@@ -15,12 +15,15 @@ try:
 except ValueError as err:
     st.error(str(err))
 
-col1, col2, col3 = st.columns([3, 2, 1])
+col1, col2, col3, col4 = st.columns([3, 1.5, 1.5, 1])
 with col1:
     task_name = st.text_input("Task name", placeholder="e.g., piano")
 with col2:
-    task_minutes = st.text_input("Minutes", placeholder="e.g., 20")
+    unit = st.selectbox("Unit", ["Minutes", "Hours"])
 with col3:
+    placeholder = "e.g., 20" if unit == "Minutes" else "e.g., 1.5"
+    task_duration = st.text_input(unit, placeholder=placeholder)
+with col4:
     st.write("")
     st.write("")
     add_clicked = st.button("Add task")
@@ -31,15 +34,19 @@ if add_clicked:
         st.error("Enter a task name before adding.")
     else:
         try:
-            mins = int(task_minutes)
-            if mins <= 0:
-                st.error("Invalid duration: minutes must be greater than 0.")
-            elif any(existing_name.lower() == clean_name.lower() for existing_name, _ in st.session_state.tasks):
-                st.warning(f"'{clean_name}' is already in the list.")
+            raw_val = float(task_duration)
+            if raw_val <= 0:
+                st.error("Invalid duration: must be greater than 0.")
+            elif unit == "Minutes" and not raw_val.is_integer():
+                st.error("Invalid duration: minutes must be a whole number.")
             else:
-                st.session_state.tasks.append((clean_name, mins))
+                mins = int(round(raw_val * 60)) if unit == "Hours" else int(raw_val)
+                if any(existing_name.lower() == clean_name.lower() for existing_name, _ in st.session_state.tasks):
+                    st.warning(f"'{clean_name}' is already in the list.")
+                else:
+                    st.session_state.tasks.append((clean_name, mins))
         except ValueError:
-            st.error("Invalid duration: enter a whole number.")
+            st.error("Invalid duration: enter a valid number.")
 
 if st.session_state.tasks:
     st.subheader("Tasks in list")
